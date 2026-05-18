@@ -5,736 +5,1129 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Immobilien Renditerechner</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300&family=IBM+Plex+Mono:wght@300;400&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <style>
-      *,
-      *::before,
-      *::after {
+      *, *::before, *::after {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
       }
+
       :root {
-        --bg: #f5f3ee;
-        --surface: #ffffff;
-        --surface2: #f0ede6;
-        --border: #ddd9d0;
-        --text: #1a1916;
-        --muted: #7a756a;
-        --accent: #2d5a3d;
-        --accent-light: #e8f0ea;
-        --accent-border: #c0d8c5;
-        --red: #8b2a2a;
-        --red-light: #f5eaea;
-        --amber: #7a5200;
-        --amber-light: #fdf3e0;
-        --amber-border: #e8d5a0;
-        --mono: "DM Mono", monospace;
-        --sans: "DM Sans", sans-serif;
+        --bg-base: #0e0f11;
+        --bg-surface: #161820;
+        --bg-elevated: #1e2028;
+        --border: #2a2c35;
+        --border-strong: #3a3d4a;
+        --text-primary: #f0ede8;
+        --text-secondary: #8a8fa8;
+        --text-muted: #52566a;
+        --accent-gold: #c9a84c;
+        --accent-gold-dim: #7a6430;
+        --positive: #4a9e6e;
+        --negative: #b85c4a;
+        --neutral: #5a6078;
+        --chart-1: #c9a84c;
+        --chart-2: #4a7fb5;
+        --chart-3: #b85c4a;
+        --chart-4: #4a9e6e;
+        --font-display: 'Fraunces', serif;
+        --font-body: 'IBM Plex Sans', sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
       }
-      body {
-        font-family: var(--sans);
-        background: var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-        padding: 2rem 1rem;
-        font-size: 15px;
-        line-height: 1.6;
-      }
-      .page {
-        max-width: 900px;
-        margin: 0 auto;
-      }
-      header {
-        margin-bottom: 2rem;
-        border-bottom: 1px solid var(--border);
-        padding-bottom: 1.25rem;
-      }
-      header h1 {
-        font-family: var(--mono);
-        font-size: 21px;
-        font-weight: 500;
-        letter-spacing: -0.5px;
-        margin-bottom: 3px;
-      }
-      header p {
+
+      html, body {
+        background: var(--bg-base);
+        color: var(--text-primary);
+        font-family: var(--font-body);
         font-size: 13px;
-        color: var(--muted);
+        line-height: 1.6;
+        min-width: 1200px;
       }
-      .layout {
-        display: grid;
-        grid-template-columns: 1fr 1.45fr;
-        gap: 1.5rem;
-        align-items: start;
+
+      /* ─── HEADER ─────────────────────────────────────────────────── */
+      #app-header {
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        height: 52px;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 24px;
       }
-      @media (max-width: 660px) {
-        .layout {
-          grid-template-columns: 1fr;
-        }
+
+      .header-logo {
+        color: var(--accent-gold);
+        font-size: 18px;
+        line-height: 1;
+        flex-shrink: 0;
       }
-      .card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 1.25rem;
+
+      .header-title {
+        font-family: var(--font-display);
+        font-weight: 300;
+        font-size: 17px;
+        letter-spacing: 0.02em;
+        color: var(--text-primary);
       }
-      .card + .card {
-        margin-top: 1rem;
+
+      /* ─── APP SHELL ──────────────────────────────────────────────── */
+      #app-shell {
+        display: flex;
+        align-items: stretch;
       }
-      .card-title {
-        font-family: var(--mono);
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        color: var(--muted);
-        margin-bottom: 1.1rem;
+
+      /* ─── SIDEBAR ────────────────────────────────────────────────── */
+      #sidebar {
+        width: 280px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 52px;
+        height: calc(100vh - 52px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border);
+        padding: 0 0 32px 0;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-strong) transparent;
       }
-      .divider {
+
+      #sidebar::-webkit-scrollbar { width: 4px; }
+      #sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+
+      /* ─── SECTION SEPARATOR ──────────────────────────────────────── */
+      .section-sep {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 20px 16px 10px;
+        pointer-events: none;
+      }
+
+      .section-sep::after {
+        content: '';
+        flex: 1;
         height: 1px;
         background: var(--border);
-        margin: 1.1rem 0;
       }
+
+      .section-sep span {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 400;
+        letter-spacing: 0.15em;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      /* ─── SLIDER GROUPS ──────────────────────────────────────────── */
+      .sidebar-inner {
+        padding: 0 16px;
+      }
+
       .slider-group {
-        margin-bottom: 1.1rem;
+        margin-bottom: 14px;
       }
-      .slider-group:last-child {
-        margin-bottom: 0;
-      }
+
+      .slider-group:last-child { margin-bottom: 0; }
+
       .slider-label {
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        margin-bottom: 5px;
+        margin-bottom: 6px;
+        gap: 8px;
       }
-      .slider-label span:first-child {
-        font-size: 13px;
-        color: var(--muted);
+
+      .slider-label .lbl {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-family: var(--font-body);
+        white-space: nowrap;
       }
+
       .slider-label .val {
-        font-family: var(--mono);
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--text);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--text-primary);
+        white-space: nowrap;
+        transition: color 0.15s ease;
       }
+
+      /* ─── RANGE INPUT ────────────────────────────────────────────── */
+      /* ─── FOCUS VISIBLE ─────────────────────────────────────────── */
+      :focus-visible {
+        outline: 2px solid var(--accent-gold);
+        outline-offset: 3px;
+      }
+
       input[type="range"] {
         -webkit-appearance: none;
         appearance: none;
         width: 100%;
-        height: 4px;
-        background: var(--border);
-        border-radius: 2px;
+        height: 3px;
+        background: linear-gradient(
+          to right,
+          var(--accent-gold) 0%,
+          var(--accent-gold) var(--pct, 50%),
+          var(--border-strong) var(--pct, 50%),
+          var(--border-strong) 100%
+        );
+        border-radius: 0;
         outline: none;
         cursor: pointer;
       }
+
       input[type="range"]::-webkit-slider-thumb {
         -webkit-appearance: none;
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background: var(--accent);
-        border: 2px solid var(--surface);
-        box-shadow: 0 0 0 1px var(--accent);
+        appearance: none;
+        width: 12px;
+        height: 12px;
+        border-radius: 0;
+        background: var(--accent-gold);
+        border: none;
         cursor: pointer;
-        transition: transform 0.1s;
+        transition: background 0.1s;
       }
+
       input[type="range"]::-webkit-slider-thumb:hover {
-        transform: scale(1.2);
+        background: #e0bf6a;
       }
+
       input[type="range"]::-moz-range-thumb {
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background: var(--accent);
-        border: 2px solid var(--surface);
-        box-shadow: 0 0 0 1px var(--accent);
+        width: 12px;
+        height: 12px;
+        border-radius: 0;
+        background: var(--accent-gold);
+        border: none;
         cursor: pointer;
       }
+
+      /* ─── CHECKBOX ───────────────────────────────────────────────── */
       .checkbox-row {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 8px 0;
+        gap: 9px;
+        padding: 7px 0;
         cursor: pointer;
         user-select: none;
       }
+
       .checkbox-row input[type="checkbox"] {
         -webkit-appearance: none;
         appearance: none;
-        width: 18px;
-        height: 18px;
-        border: 1.5px solid var(--border);
-        border-radius: 4px;
-        background: var(--surface);
+        width: 14px;
+        height: 14px;
+        border: 1px solid var(--border-strong);
+        border-radius: 0;
+        background: var(--bg-elevated);
         cursor: pointer;
         flex-shrink: 0;
         position: relative;
-        transition:
-          background 0.1s,
-          border-color 0.1s;
+        transition: background 0.1s, border-color 0.1s;
       }
+
       .checkbox-row input[type="checkbox"]:checked {
-        background: var(--accent);
-        border-color: var(--accent);
+        background: var(--accent-gold);
+        border-color: var(--accent-gold);
       }
+
       .checkbox-row input[type="checkbox"]:checked::after {
-        content: "";
+        content: '';
         position: absolute;
         left: 4px;
         top: 1px;
-        width: 6px;
-        height: 10px;
-        border: 2px solid #fff;
+        width: 4px;
+        height: 8px;
+        border: 1.5px solid #0e0f11;
         border-top: none;
         border-left: none;
         transform: rotate(45deg);
       }
+
       .checkbox-row label {
-        font-size: 13px;
-        color: var(--muted);
+        font-size: 12px;
+        color: var(--text-secondary);
         cursor: pointer;
+        flex: 1;
       }
-      .nk-box {
-        background: var(--amber-light);
-        border: 1px solid var(--amber-border);
-        border-radius: 8px;
-        padding: 0.875rem 1rem;
-        margin-bottom: 0.5rem;
+
+      /* ─── TOOLTIP ────────────────────────────────────────────────── */
+      [data-tooltip] {
+        position: relative;
+        cursor: help;
       }
-      .nk-box-title {
-        font-family: var(--mono);
+
+      [data-tooltip]:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 0;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
+        color: var(--text-primary);
         font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        color: var(--amber);
-        margin-bottom: 0.6rem;
+        padding: 4px 8px;
+        border-radius: 2px;
+        white-space: nowrap;
+        z-index: 100;
+        font-family: var(--font-body);
+        pointer-events: none;
       }
+
+      /* ─── NK PANEL ───────────────────────────────────────────────── */
+      .nk-panel {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-left: 2px solid var(--accent-gold-dim);
+        padding: 10px 12px;
+        margin: 10px 0;
+      }
+
+      .nk-panel-title {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent-gold-dim);
+        margin-bottom: 8px;
+      }
+
       .nk-row {
         display: flex;
         justify-content: space-between;
-        font-size: 12.5px;
+        align-items: baseline;
         padding: 3px 0;
+        font-size: 11.5px;
+        border-bottom: 1px solid var(--border);
       }
-      .nk-row span:first-child {
-        color: var(--amber);
+
+      .nk-row:last-of-type { border-bottom: none; }
+
+      .nk-row .nk-lbl { color: var(--text-secondary); }
+
+      .nk-row .nk-val {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--accent-gold);
+        transition: color 0.15s ease;
       }
-      .nk-row span:last-child {
-        font-family: var(--mono);
-        font-size: 12px;
-        color: var(--amber);
-      }
-      .nk-makler-row {
-        transition: opacity 0.2s;
-      }
-      .nk-total {
-        border-top: 1px solid var(--amber-border);
-        margin-top: 5px;
-        padding-top: 6px;
+
+      .nk-makler-row { transition: opacity 0.2s; }
+
+      .nk-total-row {
         display: flex;
         justify-content: space-between;
-        font-size: 13px;
+        align-items: baseline;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border-strong);
+        font-size: 12px;
+      }
+
+      .nk-total-row .nk-lbl {
+        color: var(--text-primary);
         font-weight: 500;
       }
-      .nk-total span:last-child {
-        font-family: var(--mono);
-        color: var(--amber);
+
+      .nk-total-row .nk-val {
+        font-family: var(--font-mono);
+        color: var(--accent-gold);
+        font-size: 12px;
+        font-weight: 400;
+        transition: color 0.15s ease;
       }
-      .ek-bar {
-        background: var(--accent-light);
-        border: 1px solid var(--accent-border);
-        border-radius: 8px;
-        padding: 0.75rem 1rem;
-        margin-top: 0.75rem;
+
+      /* ─── INFO ROWS ──────────────────────────────────────────────── */
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .info-row:last-child { border-bottom: none; }
+
+      .info-row .info-lbl { color: var(--text-secondary); font-size: 12px; }
+
+      .info-row .info-val {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      /* ─── EK DISPLAY ─────────────────────────────────────────────── */
+      .ek-display {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        padding: 8px 12px;
+        margin-top: 6px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 8px;
       }
-      .ek-bar-label {
-        font-size: 12.5px;
-        color: #1e3d28;
+
+      .ek-display-left { flex: 1; }
+
+      .ek-display-kredit-lbl {
+        font-size: 11px;
+        color: var(--text-secondary);
       }
-      .ek-bar-val {
-        font-family: var(--mono);
+
+      .ek-display-note {
+        font-size: 10.5px;
+        color: var(--text-muted);
+        margin-top: 1px;
+        transition: color 0.15s;
+      }
+
+      .ek-display-val {
+        font-family: var(--font-mono);
         font-size: 15px;
-        font-weight: 500;
-        color: var(--accent);
+        font-weight: 300;
+        color: var(--text-primary);
         white-space: nowrap;
+        transition: color 0.15s ease;
       }
-      .ek-note {
-        font-size: 11px;
-        color: #4a7a5a;
-        margin-top: 2px;
+
+      /* ─── MAIN AREA ──────────────────────────────────────────────── */
+      #main {
+        flex: 1;
+        min-width: 0;
+        padding: 0 24px 48px;
+        background: var(--bg-base);
       }
-      .results-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-      }
-      .results-table tr {
+
+      /* ─── KPI STRIP ──────────────────────────────────────────────── */
+      #kpi-strip {
+        position: sticky;
+        top: 52px;
+        z-index: 100;
+        display: flex;
+        background: var(--bg-surface);
         border-bottom: 1px solid var(--border);
+        margin: 0 -24px;
+        padding: 0 24px;
       }
-      .results-table tr:last-child {
-        border-bottom: none;
+
+      .kpi {
+        flex: 1;
+        padding: 14px 20px;
+        border-right: 1px solid var(--border);
       }
-      .results-table td {
-        padding: 8px 0;
-        vertical-align: middle;
-      }
-      .results-table td:last-child {
-        text-align: right;
-        font-family: var(--mono);
-        font-size: 12.5px;
-      }
-      .results-table .label {
-        color: var(--muted);
-      }
-      .results-table .section-head td {
-        font-weight: 500;
-        color: var(--text);
-        padding-top: 13px;
-        font-size: 11px;
+
+      .kpi:last-child { border-right: none; }
+
+      .kpi-label {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        color: var(--text-muted);
         text-transform: uppercase;
-        letter-spacing: 0.8px;
-        font-family: var(--mono);
-      }
-      .pos {
-        color: var(--accent);
-      }
-      .neg {
-        color: var(--red);
-      }
-      .neutral {
-        color: var(--muted);
-      }
-      .total-row td {
-        font-weight: 500;
-        font-size: 13.5px;
-        padding-top: 11px;
-        padding-bottom: 11px;
-        border-top: 2px solid var(--text) !important;
-        border-bottom: none !important;
-      }
-      .metrics {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        margin-top: 1.1rem;
-      }
-      .metric {
-        background: var(--surface2);
-        border-radius: 8px;
-        padding: 0.75rem 1rem;
-      }
-      .metric-label {
-        font-size: 11px;
-        color: var(--muted);
-        margin-bottom: 3px;
-        line-height: 1.4;
-      }
-      .metric-val {
-        font-family: var(--mono);
-        font-size: 19px;
-        font-weight: 500;
-      }
-      .metric-val.good {
-        color: var(--accent);
-      }
-      .metric-val.warn {
-        color: var(--amber);
-      }
-      .metric-val.bad {
-        color: var(--red);
-      }
-      .steuer-box {
-        background: var(--accent-light);
-        border: 1px solid var(--accent-border);
-        border-radius: 8px;
-        padding: 1rem;
-        margin-top: 1rem;
-        font-size: 13px;
-        line-height: 1.7;
-        color: #1e3d28;
-      }
-      .steuer-box strong {
-        font-weight: 500;
-        display: block;
         margin-bottom: 4px;
       }
-      .note {
-        margin-top: 1.5rem;
-        padding: 1rem;
-        background: var(--surface2);
-        border-radius: 8px;
-        font-size: 12px;
-        color: var(--muted);
-        line-height: 1.7;
+
+      .kpi-val {
+        font-family: var(--font-mono);
+        font-size: 26px;
+        font-weight: 300;
+        line-height: 1.1;
+        transition: color 0.15s ease;
       }
-      .tag {
-        display: inline-block;
-        font-size: 11px;
-        font-family: var(--mono);
-        padding: 2px 7px;
-        border-radius: 4px;
-        margin-left: 4px;
+
+      .kpi-desc {
+        font-size: 10px;
+        color: var(--text-muted);
+        margin-top: 3px;
+      }
+
+      /* ─── RESULTS GRID ───────────────────────────────────────────── */
+      #results-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        margin-top: 24px;
+      }
+
+      .r-card {
+        background: var(--bg-surface);
+        padding: 20px;
+      }
+
+      .r-card-title {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 14px;
+      }
+
+      .r-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .r-table tr {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .r-table tr:last-child { border-bottom: none; }
+
+      .r-table td {
+        padding: 6px 0;
         vertical-align: middle;
+        font-size: 12px;
       }
-      .tag-pos {
-        background: var(--accent-light);
-        color: var(--accent);
+
+      .r-table td:last-child {
+        text-align: right;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        transition: color 0.15s ease;
+      }
+
+      .r-table .r-lbl { color: var(--text-secondary); }
+
+      .r-table .r-sep td {
+        padding: 8px 0 4px;
+        border-bottom: 1px solid var(--border-strong);
+        border-top: none;
+      }
+
+      .r-table .r-total td {
+        padding-top: 10px;
+        font-weight: 600;
+        font-size: 12.5px;
+        border-top: 1px solid var(--border-strong) !important;
+        border-bottom: none;
+      }
+
+      .r-table .r-total td:last-child {
+        font-size: 13px;
+        font-weight: 400;
+      }
+
+      .r-dimmed { opacity: 0.35; transition: opacity 0.2s; }
+
+      /* ─── COLOR CLASSES ──────────────────────────────────────────── */
+      .pos { color: var(--positive); }
+      .neg { color: var(--negative); }
+      .neutral { color: var(--neutral); }
+
+      /* ─── PROJECTION PANEL ───────────────────────────────────────── */
+      #projection-panel {
+        margin-top: 1px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-top: none;
+      }
+
+      #proj-header {
+        padding: 16px 20px 0;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+
+      #proj-header-title {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 12px;
+      }
+
+      /* ─── TABS ───────────────────────────────────────────────────── */
+      .tab-list {
+        display: flex;
+        gap: 0;
+        list-style: none;
+        margin-bottom: -1px;
+      }
+
+      .tab-btn {
+        font-family: var(--font-body);
+        font-size: 12px;
+        color: var(--text-secondary);
+        padding: 8px 16px;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        transition: color 0.15s, border-color 0.15s;
+        white-space: nowrap;
+      }
+
+      .tab-btn:hover { color: var(--text-primary); }
+
+      .tab-btn.active {
+        color: var(--accent-gold);
+        border-bottom-color: var(--accent-gold);
+      }
+
+      .tab-pane {
+        display: none;
+        padding: 20px;
+      }
+
+      .tab-pane.active { display: block; }
+
+      /* ─── SVG CHARTS ─────────────────────────────────────────────── */
+      .chart-wrap {
+        width: 100%;
+        overflow: hidden;
+      }
+
+      .chart-wrap svg {
+        display: block;
+        width: 100%;
+      }
+
+      .chart-legend {
+        display: flex;
+        gap: 20px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--text-secondary);
+      }
+
+      .legend-dot {
+        width: 10px;
+        height: 3px;
+        border-radius: 1px;
+      }
+
+      /* ─── PROJECTION TABLE ───────────────────────────────────────── */
+      .proj-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+        font-size: 11.5px;
+      }
+
+      .proj-table thead tr {
+        border-bottom: 1px solid var(--border-strong);
+      }
+
+      .proj-table th {
+        text-align: right;
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        font-weight: 400;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        padding: 6px 8px 6px 0;
+      }
+
+      .proj-table th:first-child { text-align: left; }
+
+      .proj-table td {
+        padding: 5px 8px 5px 0;
+        text-align: right;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 300;
+        color: var(--text-secondary);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .proj-table td:first-child {
+        text-align: left;
+        color: var(--text-muted);
+        font-size: 10px;
+      }
+
+      .proj-table tbody tr:last-child td { border-bottom: none; }
+
+      .proj-table tfoot td {
+        border-top: 1px solid var(--border-strong);
+        border-bottom: none;
+        color: var(--text-primary);
+        font-weight: 400;
+        padding-top: 8px;
+      }
+
+      /* ─── NOTE ───────────────────────────────────────────────────── */
+      #note-footer {
+        margin-top: 24px;
+        padding: 16px 20px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        font-size: 11px;
+        color: var(--text-muted);
+        line-height: 1.7;
       }
     </style>
   </head>
   <body>
-    <div class="page">
-      <header>
-        <h1>Immobilien Renditerechner</h1>
-        <p>
-          Realistisch — mit Kaufnebenkosten, Leerstand, Instandhaltung,
-          Hausgeld, Steuereffekt und Wertzuwachs
-        </p>
-      </header>
 
-      <div class="layout">
-        <div>
-          <div class="card">
-            <div class="card-title">Objekt &amp; Finanzierung</div>
+    <header id="app-header">
+      <span class="header-logo">▪</span>
+      <span class="header-title">Immobilien Renditerechner</span>
+    </header>
 
-            <div class="slider-group">
-              <div class="slider-label">
-                <span>Kaufpreis</span
-                ><span class="val" id="v-kp">100.000 €</span>
-              </div>
-              <input
-                type="range"
-                min="50000"
-                max="500000"
-                step="5000"
-                value="100000"
-                id="s-kp"
-              />
+    <div id="app-shell">
+
+      <!-- ═══════════════════════════════════════════════════════════ SIDEBAR -->
+      <aside id="sidebar">
+
+        <!-- OBJEKT -->
+        <div class="section-sep"><span>Objekt</span></div>
+        <div class="sidebar-inner">
+          <div class="slider-group">
+            <div class="slider-label">
+              <span class="lbl">Kaufpreis</span>
+              <span class="val" id="v-kp">350.000 €</span>
             </div>
-            <div class="slider-group">
-              <div class="slider-label">
-                <span>Kaltmiete / Monat</span
-                ><span class="val" id="v-miete">500 €</span>
-              </div>
-              <input
-                type="range"
-                min="200"
-                max="3000"
-                step="25"
-                value="500"
-                id="s-miete"
-              />
-            </div>
-            <div class="slider-group">
-              <div class="slider-label">
-                <span>Zinssatz</span><span class="val" id="v-zins">4,0 %</span>
-              </div>
-              <input
-                type="range"
-                min="10"
-                max="80"
-                step="1"
-                value="40"
-                id="s-zins"
-              />
-            </div>
-            <div class="slider-group">
-              <div class="slider-label">
-                <span>Tilgung p.a.</span
-                ><span class="val" id="v-tilg">1,5 %</span>
-              </div>
-              <input
-                type="range"
-                min="5"
-                max="50"
-                step="1"
-                value="15"
-                id="s-tilg"
-              />
-            </div>
+            <input type="range" min="50000" max="1500000" step="5000" value="350000" id="s-kp" aria-label="Kaufpreis" />
+          </div>
 
-            <div class="divider"></div>
-            <div class="card-title">Kaufnebenkosten</div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="cb-makler" checked />
+            <label for="cb-makler">Maklerprovision (3,57 %) einberechnen</label>
+          </div>
+        </div>
 
-            <div class="nk-box">
-              <div class="nk-box-title">Aufschlüsselung (NRW)</div>
-              <div class="nk-row">
-                <span>Grunderwerbsteuer (6,5 %)</span
-                ><span id="nk-gst">6.500 €</span>
-              </div>
-              <div class="nk-row">
-                <span>Notar &amp; Grundbuch (ca. 1,5 %)</span
-                ><span id="nk-notar">1.500 €</span>
-              </div>
-              <div class="nk-row nk-makler-row" id="nk-makler-row">
-                <span>Maklerprovision (3,57 % inkl. MwSt.)</span
-                ><span id="nk-makler">3.570 €</span>
-              </div>
-              <div class="nk-total">
-                <span>Nebenkosten gesamt</span
-                ><span id="nk-gesamt">11.570 €</span>
-              </div>
+        <!-- FINANZIERUNG -->
+        <div class="section-sep"><span>Finanzierung</span></div>
+        <div class="sidebar-inner">
+
+          <div class="nk-panel">
+            <div class="nk-panel-title">Kaufnebenkosten NRW</div>
+            <div class="nk-row">
+              <span class="nk-lbl">Grunderwerbsteuer 6,5 %</span>
+              <span class="nk-val" id="nk-gst">—</span>
             </div>
-
-            <div class="checkbox-row">
-              <input type="checkbox" id="cb-makler" checked />
-              <label for="cb-makler">Makler einberechnen</label>
+            <div class="nk-row">
+              <span class="nk-lbl">Notar &amp; Grundbuch 1,5 %</span>
+              <span class="nk-val" id="nk-notar">—</span>
             </div>
-
-            <div class="divider"></div>
-            <div class="card-title">Eigenkapital</div>
-
-            <div class="slider-group">
-              <div class="slider-label">
-                <span>Eingesetztes EK</span
-                ><span class="val" id="v-ek">11.570 €</span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="200000"
-                step="500"
-                value="11570"
-                id="s-ek"
-              />
+            <div class="nk-row nk-makler-row" id="nk-makler-row">
+              <span class="nk-lbl">Maklerprovision 3,57 %</span>
+              <span class="nk-val" id="nk-makler">—</span>
             </div>
-
-            <div class="ek-bar">
-              <div>
-                <div class="ek-bar-label">
-                  Kredit (Kaufpreis − EK-Überschuss)
-                </div>
-                <div class="ek-note" id="ek-note">
-                  EK deckt Nebenkosten, kein Eigenanteil am KP
-                </div>
-              </div>
-              <div class="ek-bar-val" id="ek-kredit">100.000 €</div>
+            <div class="nk-total-row">
+              <span class="nk-lbl">Nebenkosten gesamt</span>
+              <span class="nk-val" id="nk-gesamt">—</span>
             </div>
+          </div>
 
-            <div class="divider"></div>
-            <div class="card-title">Steuer &amp; Wachstum</div>
-
-            <div class="slider-group">
-              <div class="slider-label">
-                <span>Persönlicher Steuersatz</span
-                ><span class="val" id="v-steuer">30 %</span>
-              </div>
-              <input
-                type="range"
-                min="20"
-                max="45"
-                step="1"
-                value="30"
-                id="s-steuer"
-              />
+          <div class="slider-group">
+            <div class="slider-label">
+              <span class="lbl">Eigenkapital</span>
+              <span class="val" id="v-ek">— €</span>
             </div>
-            <div class="slider-group">
-              <div class="slider-label">
-                <span>Wertzuwachs p.a.</span
-                ><span class="val" id="v-wert">3,0 %</span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="80"
-                step="1"
-                value="30"
-                id="s-wert"
-              />
-            </div>
-            <div class="slider-group">
-              <div class="slider-label">
-                <span>AfA-Satz</span><span class="val" id="v-afa">2,0 %</span>
-              </div>
-              <input
-                type="range"
-                min="20"
-                max="80"
-                step="5"
-                value="20"
-                id="s-afa"
-              />
-            </div>
+            <input type="range" min="0" max="400000" step="500" value="0" id="s-ek" aria-label="Eigenkapital" />
+          </div>
 
-            <div class="divider"></div>
-            <div class="card-title">Zeitraum</div>
+          <div class="ek-display">
+            <div class="ek-display-left">
+              <div class="ek-display-kredit-lbl">Darlehensbetrag</div>
+              <div class="ek-display-note" id="ek-note">—</div>
+            </div>
+            <div class="ek-display-val" id="ek-kredit">—</div>
+          </div>
 
-            <div class="slider-group">
-              <div class="slider-label">
-                <span>Betrachtungszeitraum</span
-                ><span class="val" id="v-jahre">10 Jahre</span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="30"
-                step="1"
-                value="10"
-                id="s-jahre"
-              />
+          <div class="slider-group" style="margin-top: 14px;">
+            <div class="slider-label">
+              <span class="lbl">Zinssatz p.a.</span>
+              <span class="val" id="v-zins">4,0 %</span>
+            </div>
+            <input type="range" min="10" max="80" step="1" value="40" id="s-zins" aria-label="Zinssatz" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span class="lbl">Tilgung p.a.</span>
+              <span class="val" id="v-tilg">1,5 %</span>
+            </div>
+            <input type="range" min="5" max="50" step="1" value="15" id="s-tilg" aria-label="Tilgung" />
+          </div>
+        </div>
+
+        <!-- MIETEINNAHMEN & KOSTEN -->
+        <div class="section-sep"><span>Mieteinnahmen &amp; Kosten</span></div>
+        <div class="sidebar-inner">
+          <div class="slider-group">
+            <div class="slider-label">
+              <span class="lbl">Kaltmiete / Monat</span>
+              <span class="val" id="v-miete">1.200 €</span>
+            </div>
+            <input type="range" min="200" max="5000" step="25" value="1200" id="s-miete" aria-label="Kaltmiete" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span class="lbl">Leerstand</span>
+              <span class="val" id="v-leerstand">2,0 %</span>
+            </div>
+            <input type="range" min="0" max="200" step="5" value="20" id="s-leerstand" aria-label="Leerstand" />
+          </div>
+
+          <div style="margin-top: 4px;">
+            <div class="info-row">
+              <span class="info-lbl">Instandhaltung</span>
+              <span class="info-val">1,0 % des Kaufpreises</span>
+            </div>
+            <div class="info-row">
+              <span class="info-lbl">Hausverwaltung</span>
+              <span class="info-val">30 €/Monat</span>
+            </div>
+            <div class="info-row">
+              <span class="info-lbl">Hausgeld (nicht umlegb.)</span>
+              <span class="info-val">Hausgeld 60 m²</span>
             </div>
           </div>
         </div>
 
-        <div>
-          <div class="card">
-            <div class="card-title">Jahresrechnung</div>
-            <table class="results-table">
-              <tbody>
-                <tr class="section-head">
-                  <td colspan="2">Einnahmen</td>
-                </tr>
-                <tr>
-                  <td class="label">Kaltmiete (12 Monate)</td>
-                  <td class="pos" id="r-miete">+6.000 €</td>
-                </tr>
-                <tr>
-                  <td class="label">Leerstand (5 %)</td>
-                  <td class="neg" id="r-leerstand">−300 €</td>
-                </tr>
-                <tr class="section-head">
-                  <td colspan="2">Laufende Kosten</td>
-                </tr>
-                <tr>
-                  <td class="label">Instandhaltung (1 % Kaufpreis)</td>
-                  <td class="neg" id="r-instand">−1.000 €</td>
-                </tr>
-                <tr>
-                  <td class="label">Nicht umlegb. Hausgeld (60 m²)</td>
-                  <td class="neg" id="r-hausgeld">−1.080 €</td>
-                </tr>
-                <tr>
-                  <td class="label">Verwaltung (pauschal)</td>
-                  <td class="neg">−300 €</td>
-                </tr>
-                <tr class="section-head">
-                  <td colspan="2">Finanzierungskosten</td>
-                </tr>
-                <tr>
-                  <td class="label">Hypothekenzinsen</td>
-                  <td class="neg" id="r-zinsen">−4.000 €</td>
-                </tr>
-                <tr>
-                  <td class="label">Tilgungsrate</td>
-                  <td class="neutral" id="r-tilgung">1.500 €</td>
-                </tr>
-                <tr class="section-head">
-                  <td colspan="2">Steuer (VuV)</td>
-                </tr>
-                <tr>
-                  <td class="label">AfA-Abschreibung (fiktiv)</td>
-                  <td class="neutral" id="r-afa2">−1.600 € (fiktiv)</td>
-                </tr>
-                <tr>
-                  <td class="label">Steuerl. Ergebnis VuV</td>
-                  <td id="r-vuv">−2.280 €</td>
-                </tr>
-                <tr>
-                  <td class="label">Steuereffekt auf Lohnsteuer</td>
-                  <td class="pos" id="r-steuereffekt">+684 €</td>
-                </tr>
-                <tr class="section-head">
-                  <td colspan="2">Wertzuwachs</td>
-                </tr>
-                <tr>
-                  <td class="label">Wertzuwachs p.a.</td>
-                  <td class="pos" id="r-wertzuwachs">+3.000 €</td>
-                </tr>
-                <tr class="total-row">
-                  <td>Gesamtrendite p.a. (Cashflow + Wert)</td>
-                  <td id="r-gesamt">+2.804 €</td>
-                </tr>
-              </tbody>
-            </table>
+        <!-- STEUER & HORIZONT -->
+        <div class="section-sep"><span>Steuer &amp; Horizont</span></div>
+        <div class="sidebar-inner">
+          <div class="slider-group">
+            <div class="slider-label">
+              <span class="lbl">Persönlicher Steuersatz</span>
+              <span class="val" id="v-steuer">30 %</span>
+            </div>
+            <input type="range" min="20" max="45" step="1" value="30" id="s-steuer" aria-label="Steuersatz" />
+          </div>
 
-            <div class="metrics">
-              <div class="metric">
-                <div class="metric-label">
-                  Cashflow netto<br />(nach Zins &amp; Steuer)
-                </div>
-                <div class="metric-val" id="m-cashflow">−196 €</div>
-              </div>
-              <div class="metric">
-                <div class="metric-label">
-                  Cashflow-Rendite<br />auf einges. EK
-                </div>
-                <div class="metric-val" id="m-rendite-ek">−1,7 %</div>
-              </div>
-              <div class="metric">
-                <div class="metric-label">Brutto-Mietrendite</div>
-                <div class="metric-val" id="m-brutto">6,0 %</div>
-              </div>
-              <div class="metric">
-                <div class="metric-label">
-                  Gesamtrendite inkl.<br />Wert auf einges. EK
-                </div>
-                <div class="metric-val" id="m-gesamt-rendite">+22,5 %</div>
-              </div>
+          <div style="margin-bottom: 12px;">
+            <div class="checkbox-row"
+              data-tooltip="Standardfall: 2 % AfA auf 80 % des Kaufpreises (Neubau ab 1925)">
+              <input type="checkbox" id="cb-afa-standard" checked />
+              <label for="cb-afa-standard">AfA 2,0 % (Gebäudeanteil 80 %)</label>
+            </div>
+            <div class="checkbox-row"
+              data-tooltip="Erhöhte AfA für Gebäude, deren Baugenehmigung vor dem 1.1.1925 erteilt wurde">
+              <input type="checkbox" id="cb-afa-alt" />
+              <label for="cb-afa-alt">AfA 2,5 % (Baujahr vor 1925)</label>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-title">
-              Hochrechnung nach <span id="hl-jahre">10</span> Jahren
+          <div class="slider-group">
+            <div class="slider-label">
+              <span class="lbl">Wertsteigerung p.a.</span>
+              <span class="val" id="v-wert">2,0 %</span>
             </div>
-            <table class="results-table">
+            <input type="range" min="0" max="80" step="1" value="20" id="s-wert" aria-label="Wertsteigerung" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span class="lbl">Betrachtungszeitraum</span>
+              <span class="val" id="v-jahre">10 Jahre</span>
+            </div>
+            <input type="range" min="1" max="30" step="1" value="10" id="s-jahre" aria-label="Betrachtungszeitraum" />
+          </div>
+        </div>
+
+      </aside>
+      <!-- ════════════════════════════════════════════════ END SIDEBAR -->
+
+      <!-- ══════════════════════════════════════════════════ MAIN AREA -->
+      <main id="main">
+
+        <!-- KPI Strip -->
+        <div id="kpi-strip">
+          <div class="kpi" id="kpi-brutto">
+            <div class="kpi-label">Bruttorendite</div>
+            <div class="kpi-val" id="m-brutto">—</div>
+            <div class="kpi-desc">Bruttomiete / Kaufpreis</div>
+          </div>
+          <div class="kpi" id="kpi-netto">
+            <div class="kpi-label">Nettorendite</div>
+            <div class="kpi-val" id="m-netto">—</div>
+            <div class="kpi-desc">Nettomiete nach Kosten / Gesamtinvest.</div>
+          </div>
+          <div class="kpi" id="kpi-rendite-ek">
+            <div class="kpi-label">EK-Rendite</div>
+            <div class="kpi-val" id="m-rendite-ek">—</div>
+            <div class="kpi-desc">Cashflow netto / einges. EK</div>
+          </div>
+          <div class="kpi" id="kpi-cashflow">
+            <div class="kpi-label">Cashflow / Monat</div>
+            <div class="kpi-val" id="m-cashflow">—</div>
+            <div class="kpi-desc">Nach Zins, Kosten &amp; Steuer</div>
+          </div>
+        </div>
+
+        <!-- Results Grid -->
+        <div id="results-grid">
+
+          <!-- Card 1: Finanzierung -->
+          <div class="r-card">
+            <div class="r-card-title">Finanzierung</div>
+            <table class="r-table">
               <tbody>
                 <tr>
-                  <td class="label">Eingesetztes Eigenkapital (gesamt)</td>
-                  <td class="neg" id="hl-ek-ein">−11.570 €</td>
+                  <td class="r-lbl">Darlehensbetrag</td>
+                  <td id="r-kredit">—</td>
                 </tr>
                 <tr>
-                  <td class="label">Immobilienwert (geschätzt)</td>
-                  <td class="pos" id="hl-wert">134.392 €</td>
+                  <td class="r-lbl">Monatliche Rate</td>
+                  <td id="r-rate">—</td>
                 </tr>
                 <tr>
-                  <td class="label">Restschuld</td>
-                  <td class="neg" id="hl-schuld">−85.000 €</td>
+                  <td class="r-lbl">davon Zinsen (monatl.)</td>
+                  <td id="r-zinsen-mo">—</td>
                 </tr>
                 <tr>
-                  <td class="label">EK in der Immobilie (Wert − Schuld)</td>
-                  <td class="pos" id="hl-ek-immo">49.392 €</td>
+                  <td class="r-lbl">davon Tilgung (monatl.)</td>
+                  <td id="r-tilgung-mo">—</td>
                 </tr>
                 <tr>
-                  <td class="label">Kumulierter Cashflow netto</td>
-                  <td id="hl-cashflow">−1.960 €</td>
-                </tr>
-                <tr class="total-row">
-                  <td>Vermögenszuwachs gesamt</td>
-                  <td id="hl-gesamt">+37.822 €</td>
+                  <td class="r-lbl">Jährliche Zinslast</td>
+                  <td id="r-zinsen">—</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <div class="steuer-box">
-            <strong>Wie wirkt sich das auf die Lohnsteuer aus?</strong>
-            Der Verlust aus Vermietung &amp; Verpachtung (VuV) von
-            <span id="e-vuv">−2.280 €</span> wird mit dem Lohnsteuerbescheid
-            verrechnet. Das zu versteuernde Einkommen sinkt, das Finanzamt
-            erstattet <span id="e-steuer">684 €</span> im Rahmen der
-            Steuererklärung. Die AfA ist rein buchhalterisch — kein echter
-            Geldabfluss.
+          <!-- Card 2: Kaufnebenkosten -->
+          <div class="r-card">
+            <div class="r-card-title">Kaufnebenkosten</div>
+            <table class="r-table">
+              <tbody>
+                <tr>
+                  <td class="r-lbl">Kaufpreis</td>
+                  <td id="r-kp">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">Grunderwerbsteuer</td>
+                  <td id="r-nk-gst">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">Notar &amp; Grundbuch</td>
+                  <td id="r-nk-notar">—</td>
+                </tr>
+                <tr id="r-nk-makler-row">
+                  <td class="r-lbl">Maklerprovision</td>
+                  <td id="r-nk-makler">—</td>
+                </tr>
+                <tr class="r-total">
+                  <td>Gesamtinvestition</td>
+                  <td id="r-gesamtinv">—</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        </div>
-      </div>
 
-      <div class="note">
-        <strong>Annahmen:</strong> Grunderwerbsteuer NRW 6,5 %. Notar/Grundbuch
-        ca. 1,5 %. Maklerprovision 3,57 % (hälftig Käuferanteil, inkl. MwSt.)
-        optional. Kredit = Kaufpreis − max(0, EK − Nebenkosten). Hausgeld nicht
-        umlegbar: 60 m² × 1,50 €/m² × 12. Instandhaltung: 1 % Kaufpreis p.a.
-        Leerstand: 5 % Jahresmiete. Verwaltung pauschal 300 €/Jahr.
-        Gebäudeanteil AfA: 80 % des Kaufpreises. Tilgung erhöht EK, fließt nicht
-        in lfd. Cashflow. Keine Steuer- oder Anlageberatung.
-      </div>
+          <!-- Card 3: Monatliche Übersicht -->
+          <div class="r-card">
+            <div class="r-card-title">Monatliche Übersicht</div>
+            <table class="r-table">
+              <tbody>
+                <tr>
+                  <td class="r-lbl">Kaltmiete brutto</td>
+                  <td id="r-miete-mo">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">Leerstandsabzug</td>
+                  <td id="r-leerstand-mo">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">Nettomieteinnahme</td>
+                  <td id="r-netto-mo">—</td>
+                </tr>
+                <tr class="r-sep"><td colspan="2"></td></tr>
+                <tr>
+                  <td class="r-lbl">Darlehensrate</td>
+                  <td id="r-rate2">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">Instandhaltung</td>
+                  <td id="r-instand-mo">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">Hausverwaltung</td>
+                  <td id="r-verwaltung-mo">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">Hausgeld</td>
+                  <td id="r-hausgeld-mo">—</td>
+                </tr>
+                <tr class="r-sep"><td colspan="2"></td></tr>
+                <tr class="r-total">
+                  <td>Netto-Cashflow / Monat</td>
+                  <td id="r-cashflow-mo">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Card 4: Steuerlicher Effekt -->
+          <div class="r-card">
+            <div class="r-card-title">Steuerlicher Effekt (VuV)</div>
+            <table class="r-table">
+              <tbody>
+                <tr>
+                  <td class="r-lbl">Mieteinnahmen (netto)</td>
+                  <td id="r-vuv-einnahmen">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">Werbungskosten</td>
+                  <td id="r-vuv-kosten">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">AfA-Abschreibung</td>
+                  <td id="r-afa">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">VuV-Ergebnis</td>
+                  <td id="r-vuv">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">Steuersatz</td>
+                  <td id="r-steuersatz">—</td>
+                </tr>
+                <tr>
+                  <td class="r-lbl">Jährl. Steuererstattung</td>
+                  <td id="r-steuereffekt">—</td>
+                </tr>
+                <tr class="r-total">
+                  <td>Monatliche Entlastung</td>
+                  <td id="r-steuer-mo">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+        <!-- END results-grid -->
+
+        <!-- Projection Panel -->
+        <div id="projection-panel">
+          <div id="proj-header">
+            <div id="proj-header-title">Projektion über <span id="hl-jahre">10</span> Jahre</div>
+            <ul class="tab-list" role="tablist" aria-label="Projektionsansichten">
+              <li role="presentation"><button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-wert" id="tb-wert" data-tab="tab-wert">Wertentwicklung</button></li>
+              <li role="presentation"><button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-cashflow" id="tb-cashflow" data-tab="tab-cashflow">Cashflow-Verlauf</button></li>
+              <li role="presentation"><button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-zinsen" id="tb-zinsen" data-tab="tab-zinsen">Zinslast vs. Tilgung</button></li>
+            </ul>
+          </div>
+
+          <!-- Tab: Wertentwicklung -->
+          <div class="tab-pane active" id="tab-wert" role="tabpanel" aria-labelledby="tb-wert">
+            <div class="chart-wrap" id="chart-wert-wrap">
+              <!-- SVG injected here -->
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--chart-1)"></div>
+                <span>Immobilienwert</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--chart-2)"></div>
+                <span>Eigenkapital</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--chart-3)"></div>
+                <span>Restschuld</span>
+              </div>
+            </div>
+            <table class="proj-table" id="proj-table-wert">
+              <thead>
+                <tr>
+                  <th>Jahr</th>
+                  <th>Immo-Wert</th>
+                  <th>Restschuld</th>
+                  <th>Eigenkapital</th>
+                  <th>Cashflow netto</th>
+                  <th>Rendite p.a.</th>
+                </tr>
+              </thead>
+              <tbody id="proj-tbody-wert"></tbody>
+              <tfoot id="proj-tfoot-wert"></tfoot>
+            </table>
+          </div>
+
+          <!-- Tab: Cashflow-Verlauf -->
+          <div class="tab-pane" id="tab-cashflow" role="tabpanel" aria-labelledby="tb-cashflow">
+            <div class="chart-wrap" id="chart-cf-wrap">
+              <!-- SVG injected here -->
+            </div>
+            <table class="proj-table" id="proj-table-cf">
+              <thead>
+                <tr>
+                  <th>Jahr</th>
+                  <th>Cashflow netto</th>
+                  <th>Kumuliert</th>
+                </tr>
+              </thead>
+              <tbody id="proj-tbody-cf"></tbody>
+            </table>
+          </div>
+
+          <!-- Tab: Zinslast vs. Tilgung -->
+          <div class="tab-pane" id="tab-zinsen" role="tabpanel" aria-labelledby="tb-zinsen">
+            <div class="chart-wrap" id="chart-zins-wrap">
+              <!-- SVG injected here -->
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--chart-3)"></div>
+                <span>Zinsen</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:var(--chart-2)"></div>
+                <span>Tilgung</span>
+              </div>
+            </div>
+            <table class="proj-table" id="proj-table-zins">
+              <thead>
+                <tr>
+                  <th>Jahr</th>
+                  <th>Zinsen</th>
+                  <th>Tilgung</th>
+                  <th>Annuität gesamt</th>
+                </tr>
+              </thead>
+              <tbody id="proj-tbody-zins"></tbody>
+            </table>
+          </div>
+
+        </div>
+        <!-- END projection-panel -->
+
+        <div id="note-footer">
+          <strong style="color: var(--text-secondary); font-weight: 500;">Annahmen:</strong>
+          Grunderwerbsteuer NRW 6,5 %. Notar/Grundbuch ca. 1,5 %. Maklerprovision 3,57 % (hälftig Käuferanteil, inkl. MwSt.) optional.
+          Kredit = Kaufpreis − max(0, EK − Nebenkosten). Hausgeld nicht umlegbar: 60 m² × 1,50 €/m² × 12.
+          Instandhaltung: 1 % Kaufpreis p.a. Leerstand: variabel (Slider). Verwaltung pauschal 30 €/Monat.
+          AfA: Gebäudeanteil 80 % — Standard 2,0 %, Altbau vor 1925: 2,5 %. Tilgung erhöht EK, kein lfd. Cashflow.
+          Keine Steuer- oder Anlageberatung.
+        </div>
+
+      </main>
+      <!-- ════════════════════════════════════════════════ END MAIN -->
+
     </div>
 
     <script>
+      /* ───────────────────────────────── HELPERS ────────────────────── */
       function gv(id) {
         return parseFloat(document.getElementById(id).value);
       }
@@ -742,286 +1135,600 @@
         document.getElementById(id).textContent = val;
       }
       function colorClass(n) {
-        return n > 0 ? "pos" : n < 0 ? "neg" : "neutral";
+        return n > 0 ? 'pos' : n < 0 ? 'neg' : 'neutral';
       }
       function fmtEur(n, sign) {
-        const abs = Math.abs(Math.round(n)).toLocaleString("de-DE") + " \u20ac";
-        if (sign) return (n >= 0 ? "+" : "\u2212") + abs;
-        return (n < 0 ? "\u2212" : "") + abs;
+        const abs = Math.abs(Math.round(n)).toLocaleString('de-DE') + ' €';
+        if (sign) return (n >= 0 ? '+' : '−') + abs;
+        return (n < 0 ? '−' : '') + abs;
       }
       function fmtPct(n, d) {
         d = d === undefined ? 1 : d;
-        return (n >= 0 ? "+" : "") + n.toFixed(d).replace(".", ",") + " %";
+        return (n >= 0 ? '+' : '') + n.toFixed(d).replace('.', ',') + ' %';
+      }
+      function fmtN(n) {
+        return Math.round(n).toLocaleString('de-DE') + ' €';
       }
 
-      function calc() {
-        const kp = gv("s-kp");
-        const miete = gv("s-miete");
-        const zins = gv("s-zins") / 10;
-        const tilg = gv("s-tilg") / 10;
-        const stPct = gv("s-steuer");
-        const wert = gv("s-wert") / 10;
-        const afaPct = gv("s-afa") / 10;
-        const jahre = gv("s-jahre");
-        const mitMakler = document.getElementById("cb-makler").checked;
-        const ekRaw = gv("s-ek");
+      /* Update slider fill gradient */
+      function updateSliderFill(el) {
+        const min = parseFloat(el.min);
+        const max = parseFloat(el.max);
+        const val = parseFloat(el.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        el.style.setProperty('--pct', pct + '%');
+      }
 
-        // Nebenkosten
-        const nkGSt = kp * 0.065;
-        const nkNotar = kp * 0.015;
+      /* ────────────────────────────── PROJECTION ───────────────────── */
+      function buildProjection(jahre, kredit, zins, tilg, nettoVorZins, afa, stPct, kp, wert, ekAktuell) {
+        const rows = [];
+        let restschuld = kredit;
+        let kumulCashflow = 0;
+        for (let i = 1; i <= jahre; i++) {
+          const zinsI   = (restschuld * zins) / 100;
+          const tilgI   = Math.min(restschuld, (restschuld * tilg) / 100);
+          restschuld    = Math.max(0, restschuld - tilgI);
+          const vuvI    = nettoVorZins - zinsI - afa;
+          const stI     = vuvI < 0 ? (Math.abs(vuvI) * stPct) / 100 : (-vuvI * stPct) / 100;
+          const cashflowI = nettoVorZins - zinsI + stI;
+          kumulCashflow += cashflowI;
+          const wertI   = kp * Math.pow(1 + wert / 100, i);
+          const ekImmoI = wertI - restschuld;
+          /* Rendite p.a. on original EK */
+          const renditeI = ekAktuell > 0 ? ((ekImmoI - ekAktuell + kumulCashflow) / ekAktuell) * 100 : 0;
+          rows.push({
+            jahr: i,
+            wert: wertI,
+            restschuld: restschuld,
+            ekImmo: ekImmoI,
+            cashflow: cashflowI,
+            kumulCashflow: kumulCashflow,
+            zinsen: zinsI,
+            tilgung: tilgI,
+            annuitaet: zinsI + tilgI,
+            rendite: renditeI
+          });
+        }
+        return rows;
+      }
+
+      /* ────────────────────────────── CHARTS ───────────────────────── */
+      const COLORS = {
+        chart1: '#c9a84c',
+        chart2: '#4a7fb5',
+        chart3: '#b85c4a',
+        chart4: '#4a9e6e',
+        border: '#2a2c35',
+        muted:  '#52566a',
+        gold:   '#c9a84c'
+      };
+
+      function makeSVG(w, h, label) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        svg.setAttribute('width', w);
+        svg.setAttribute('height', h);
+        svg.setAttribute('role', 'img');
+        if (label) svg.setAttribute('aria-label', label);
+        return svg;
+      }
+
+      function svgEl(tag, attrs) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        return el;
+      }
+
+      /* Auto-scale helpers */
+      function niceTick(range, count) {
+        const rough = range / count;
+        const pow = Math.pow(10, Math.floor(Math.log10(rough)));
+        const norm = rough / pow;
+        let nice;
+        if (norm < 1.5) nice = 1;
+        else if (norm < 3.5) nice = 2;
+        else if (norm < 7.5) nice = 5;
+        else nice = 10;
+        return nice * pow;
+      }
+
+      /* ─ LINE CHART ─ */
+      function renderLineChart(containerId, rows) {
+        const container = document.getElementById(containerId);
+        const W = container.getBoundingClientRect().width || 700;
+        const H = 230;
+        const PAD = { top: 16, right: 16, bottom: 28, left: 72 };
+        const cW = W - PAD.left - PAD.right;
+        const cH = H - PAD.top - PAD.bottom;
+
+        /* Gather all values for Y scale */
+        const allVals = rows.flatMap(r => [r.wert, r.ekImmo, r.restschuld]);
+        const yMin = Math.min(0, ...allVals);
+        const yMax = Math.max(...allVals);
+        const range = yMax - yMin || 1;
+        const tick = niceTick(range, 5);
+        const yLo  = Math.floor(yMin / tick) * tick;
+        const yHi  = Math.ceil(yMax / tick) * tick;
+        const yRange = yHi - yLo || 1;
+
+        function xPos(i) { return PAD.left + (i / (rows.length)) * cW; }
+        function yPos(v) { return PAD.top + (1 - (v - yLo) / yRange) * cH; }
+
+        const svg = makeSVG(W, H, 'Liniendiagramm: Immobilienwert, Eigenkapital und Restschuld über die Jahre');
+
+        /* Grid lines */
+        const steps = Math.round((yHi - yLo) / tick);
+        for (let s = 0; s <= steps; s++) {
+          const v = yLo + s * tick;
+          const y = yPos(v);
+          svg.appendChild(svgEl('line', { x1: PAD.left, y1: y, x2: PAD.left + cW, y2: y, stroke: COLORS.border, 'stroke-width': '1' }));
+          /* Y label */
+          const txt = svgEl('text', { x: PAD.left - 6, y: y + 4, 'text-anchor': 'end', fill: COLORS.muted, 'font-size': '10', 'font-family': 'IBM Plex Mono, monospace' });
+          txt.textContent = (v / 1000).toFixed(0) + 'k';
+          svg.appendChild(txt);
+        }
+
+        /* X labels */
+        rows.forEach((r, i) => {
+          const x = xPos(i) + cW / rows.length / 2;
+          const lbl = svgEl('text', { x: x, y: H - 6, 'text-anchor': 'middle', fill: COLORS.muted, 'font-size': '10', 'font-family': 'IBM Plex Mono, monospace' });
+          if (rows.length <= 15 || (i + 1) % Math.ceil(rows.length / 10) === 0 || i === rows.length - 1) {
+            lbl.textContent = r.jahr;
+            svg.appendChild(lbl);
+          }
+        });
+
+        /* Lines */
+        function drawLine(key, color) {
+          const pts = rows.map((r, i) => `${xPos(i) + cW / rows.length / 2},${yPos(r[key])}`).join(' ');
+          svg.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: color, 'stroke-width': '1.5', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+          rows.forEach((r, i) => {
+            svg.appendChild(svgEl('circle', { cx: xPos(i) + cW / rows.length / 2, cy: yPos(r[key]), r: '2.5', fill: color }));
+          });
+        }
+
+        drawLine('wert',      COLORS.chart1);
+        drawLine('ekImmo',    COLORS.chart2);
+        drawLine('restschuld', COLORS.chart3);
+
+        container.innerHTML = '';
+        container.appendChild(svg);
+      }
+
+      /* ─ BAR CHART (Cashflow) ─ */
+      function renderCashflowChart(containerId, rows) {
+        const container = document.getElementById(containerId);
+        const W = container.getBoundingClientRect().width || 700;
+        const H = 200;
+        const PAD = { top: 16, right: 16, bottom: 28, left: 72 };
+        const cW = W - PAD.left - PAD.right;
+        const cH = H - PAD.top - PAD.bottom;
+
+        const cfVals = rows.map(r => r.cashflow);
+        const yMin = Math.min(0, ...cfVals);
+        const yMax = Math.max(0, ...cfVals);
+        const absMax = Math.max(Math.abs(yMin), Math.abs(yMax)) || 1;
+        const tick = niceTick(absMax * 2, 5);
+        const yLo = Math.floor(yMin / tick) * tick;
+        const yHi = Math.ceil(yMax / tick) * tick;
+        const yRange = yHi - yLo || 1;
+
+        function yPos(v) { return PAD.top + (1 - (v - yLo) / yRange) * cH; }
+        const zeroY = yPos(0);
+        const barW = (cW / rows.length) * 0.65;
+
+        const svg = makeSVG(W, H, 'Balkendiagramm: Jährlicher Netto-Cashflow');
+
+        /* Grid + labels */
+        const steps = Math.round((yHi - yLo) / tick);
+        for (let s = 0; s <= steps; s++) {
+          const v = yLo + s * tick;
+          const y = yPos(v);
+          svg.appendChild(svgEl('line', { x1: PAD.left, y1: y, x2: PAD.left + cW, y2: y, stroke: COLORS.border, 'stroke-width': '1' }));
+          const txt = svgEl('text', { x: PAD.left - 6, y: y + 4, 'text-anchor': 'end', fill: COLORS.muted, 'font-size': '10', 'font-family': 'IBM Plex Mono, monospace' });
+          txt.textContent = (v / 1000).toFixed(1) + 'k';
+          svg.appendChild(txt);
+        }
+
+        /* Zero line */
+        svg.appendChild(svgEl('line', { x1: PAD.left, y1: zeroY, x2: PAD.left + cW, y2: zeroY, stroke: COLORS.muted, 'stroke-width': '1' }));
+
+        /* Bars */
+        let breakEvenYear = null;
+        rows.forEach((r, i) => {
+          const x = PAD.left + (i / rows.length) * cW + (cW / rows.length - barW) / 2;
+          const color = r.cashflow >= 0 ? COLORS.chart4 : COLORS.chart3;
+          const barTop = r.cashflow >= 0 ? yPos(r.cashflow) : zeroY;
+          const barH = Math.abs(yPos(r.cashflow) - zeroY);
+          svg.appendChild(svgEl('rect', { x: x, y: barTop, width: barW, height: Math.max(barH, 1), fill: color, opacity: '0.85' }));
+
+          if (breakEvenYear === null && r.cashflow >= 0) breakEvenYear = r.jahr;
+
+          /* X label */
+          const lbl = svgEl('text', { x: x + barW / 2, y: H - 6, 'text-anchor': 'middle', fill: COLORS.muted, 'font-size': '10', 'font-family': 'IBM Plex Mono, monospace' });
+          if (rows.length <= 15 || (i + 1) % Math.ceil(rows.length / 10) === 0 || i === rows.length - 1) {
+            lbl.textContent = r.jahr;
+            svg.appendChild(lbl);
+          }
+        });
+
+        /* Break-even vertical line */
+        if (breakEvenYear !== null) {
+          const bei = breakEvenYear - 1;
+          const bx = PAD.left + (bei / rows.length) * cW + (cW / rows.length) / 2;
+          svg.appendChild(svgEl('line', { x1: bx, y1: PAD.top, x2: bx, y2: PAD.top + cH, stroke: COLORS.gold, 'stroke-width': '1', 'stroke-dasharray': '3,3' }));
+          const btxt = svgEl('text', { x: bx + 4, y: PAD.top + 12, fill: COLORS.gold, 'font-size': '9', 'font-family': 'IBM Plex Mono, monospace' });
+          btxt.textContent = 'Break-even J.' + breakEvenYear;
+          svg.appendChild(btxt);
+        }
+
+        container.innerHTML = '';
+        container.appendChild(svg);
+      }
+
+      /* ─ STACKED BAR CHART (Zinsen vs Tilgung) ─ */
+      function renderZinsChart(containerId, rows) {
+        const container = document.getElementById(containerId);
+        const W = container.getBoundingClientRect().width || 700;
+        const H = 200;
+        const PAD = { top: 16, right: 16, bottom: 28, left: 72 };
+        const cW = W - PAD.left - PAD.right;
+        const cH = H - PAD.top - PAD.bottom;
+
+        const maxStack = Math.max(...rows.map(r => r.annuitaet)) || 1;
+        const tick = niceTick(maxStack, 5);
+        const yHi = Math.ceil(maxStack / tick) * tick;
+
+        function yPos(v) { return PAD.top + (1 - v / yHi) * cH; }
+        const barW = (cW / rows.length) * 0.65;
+
+        const svg = makeSVG(W, H, 'Gestapeltes Balkendiagramm: Zinslast und Tilgung pro Jahr');
+
+        /* Grid */
+        for (let v = 0; v <= yHi; v += tick) {
+          const y = yPos(v);
+          svg.appendChild(svgEl('line', { x1: PAD.left, y1: y, x2: PAD.left + cW, y2: y, stroke: COLORS.border, 'stroke-width': '1' }));
+          const txt = svgEl('text', { x: PAD.left - 6, y: y + 4, 'text-anchor': 'end', fill: COLORS.muted, 'font-size': '10', 'font-family': 'IBM Plex Mono, monospace' });
+          txt.textContent = (v / 1000).toFixed(1) + 'k';
+          svg.appendChild(txt);
+        }
+
+        rows.forEach((r, i) => {
+          const x = PAD.left + (i / rows.length) * cW + (cW / rows.length - barW) / 2;
+          const baseY = yPos(0);
+
+          /* Zinsen segment (bottom) */
+          const zinsH = baseY - yPos(r.zinsen);
+          svg.appendChild(svgEl('rect', { x: x, y: yPos(r.zinsen), width: barW, height: Math.max(zinsH, 1), fill: COLORS.chart3, opacity: '0.85' }));
+
+          /* Tilgung segment (top) */
+          const tilgH = baseY - yPos(r.tilgung);
+          svg.appendChild(svgEl('rect', { x: x, y: yPos(r.zinsen + r.tilgung), width: barW, height: Math.max(tilgH, 1), fill: COLORS.chart2, opacity: '0.85' }));
+
+          /* X label */
+          const lbl = svgEl('text', { x: x + barW / 2, y: H - 6, 'text-anchor': 'middle', fill: COLORS.muted, 'font-size': '10', 'font-family': 'IBM Plex Mono, monospace' });
+          if (rows.length <= 15 || (i + 1) % Math.ceil(rows.length / 10) === 0 || i === rows.length - 1) {
+            lbl.textContent = r.jahr;
+            svg.appendChild(lbl);
+          }
+        });
+
+        container.innerHTML = '';
+        container.appendChild(svg);
+      }
+
+      /* ─ RENDER ALL CHARTS + TABLES ─ */
+      function renderCharts(rows, ekAktuell) {
+        if (!rows || rows.length === 0) return;
+
+        renderLineChart('chart-wert-wrap', rows);
+        renderCashflowChart('chart-cf-wrap', rows);
+        renderZinsChart('chart-zins-wrap', rows);
+
+        /* Wert table */
+        const tbW = document.getElementById('proj-tbody-wert');
+        tbW.innerHTML = '';
+        rows.forEach(r => {
+          const tr = document.createElement('tr');
+          const cfClass = r.cashflow >= 0 ? 'pos' : 'neg';
+          tr.innerHTML = `
+            <td>Jahr ${r.jahr}</td>
+            <td>${fmtN(r.wert)}</td>
+            <td class="neg">${fmtN(r.restschuld)}</td>
+            <td class="${r.ekImmo >= 0 ? 'pos' : 'neg'}">${fmtN(r.ekImmo)}</td>
+            <td class="${cfClass}">${fmtEur(r.cashflow, true)}</td>
+            <td class="${r.rendite >= 0 ? 'pos' : 'neg'}">${fmtPct(r.rendite)}</td>
+          `;
+          tbW.appendChild(tr);
+        });
+        /* summary tfoot */
+        const last = rows[rows.length - 1];
+        const tfW = document.getElementById('proj-tfoot-wert');
+        tfW.innerHTML = `<tr>
+          <td>Gesamt</td>
+          <td>${fmtN(last.wert)}</td>
+          <td class="neg">${fmtN(last.restschuld)}</td>
+          <td class="${last.ekImmo >= 0 ? 'pos' : 'neg'}">${fmtN(last.ekImmo)}</td>
+          <td class="${last.kumulCashflow >= 0 ? 'pos' : 'neg'}">${fmtEur(last.kumulCashflow, true)}</td>
+          <td class="${last.rendite >= 0 ? 'pos' : 'neg'}">${fmtPct(last.rendite)}</td>
+        </tr>`;
+
+        /* CF table */
+        const tbCF = document.getElementById('proj-tbody-cf');
+        tbCF.innerHTML = '';
+        rows.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>Jahr ${r.jahr}</td>
+            <td class="${r.cashflow >= 0 ? 'pos' : 'neg'}">${fmtEur(r.cashflow, true)}</td>
+            <td class="${r.kumulCashflow >= 0 ? 'pos' : 'neg'}">${fmtEur(r.kumulCashflow, true)}</td>
+          `;
+          tbCF.appendChild(tr);
+        });
+
+        /* Zins table */
+        const tbZ = document.getElementById('proj-tbody-zins');
+        tbZ.innerHTML = '';
+        rows.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>Jahr ${r.jahr}</td>
+            <td class="neg">${fmtN(r.zinsen)}</td>
+            <td class="neutral">${fmtN(r.tilgung)}</td>
+            <td>${fmtN(r.annuitaet)}</td>
+          `;
+          tbZ.appendChild(tr);
+        });
+      }
+
+      /* ────────────────────────────────── MAIN CALC ─────────────────── */
+      function calc() {
+        const kp        = gv('s-kp');
+        const miete     = gv('s-miete');
+        const zins      = gv('s-zins') / 10;
+        const tilg      = gv('s-tilg') / 10;
+        const stPct     = gv('s-steuer');
+        const wert      = gv('s-wert') / 10;
+        const leerstandPct = gv('s-leerstand') / 10;  /* slider 0-200 / 10 → 0-20 % */
+        const jahre     = gv('s-jahre');
+        const mitMakler = document.getElementById('cb-makler').checked;
+        const afaStandard = document.getElementById('cb-afa-standard').checked;
+        const afaAlt    = document.getElementById('cb-afa-alt').checked;
+        const ekRaw     = gv('s-ek');
+
+        /* AfA rate */
+        let afaPct = 0;
+        if (afaStandard) afaPct = 2.0;
+        else if (afaAlt) afaPct = 2.5;
+
+        /* Nebenkosten */
+        const nkGSt    = kp * 0.065;
+        const nkNotar  = kp * 0.015;
         const nkMakler = kp * 0.0357;
         const nkGesamt = nkGSt + nkNotar + (mitMakler ? nkMakler : 0);
 
-        document.getElementById("nk-makler-row").style.opacity = mitMakler
-          ? "1"
-          : "0.3";
-        st("nk-gst", Math.round(nkGSt).toLocaleString("de-DE") + " \u20ac");
-        st("nk-notar", Math.round(nkNotar).toLocaleString("de-DE") + " \u20ac");
-        st(
-          "nk-makler",
-          Math.round(nkMakler).toLocaleString("de-DE") + " \u20ac",
-        );
-        st(
-          "nk-gesamt",
-          Math.round(nkGesamt).toLocaleString("de-DE") + " \u20ac",
-        );
+        /* Sidebar NK panel */
+        document.getElementById('nk-makler-row').style.opacity = mitMakler ? '1' : '0.3';
+        st('nk-gst',    fmtN(nkGSt));
+        st('nk-notar',  fmtN(nkNotar));
+        st('nk-makler', fmtN(nkMakler));
+        st('nk-gesamt', fmtN(nkGesamt));
 
-        // EK-Slider Grenzen dynamisch
-        const ekSlider = document.getElementById("s-ek");
-        const ekMax = Math.round(kp + nkGesamt);
-        ekSlider.max = ekMax;
-
+        /* EK Slider max */
+        const ekSlider = document.getElementById('s-ek');
+        const ekMax    = Math.round(kp + nkGesamt);
+        ekSlider.max   = ekMax;
         const ekAktuell = Math.min(Math.max(ekRaw, 0), ekMax);
-        st("v-ek", Math.round(ekAktuell).toLocaleString("de-DE") + " \u20ac");
 
-        // Kredit: EK > NK → Überschuss reduziert Kredit
+        /* Update slider fill for EK */
+        updateSliderFill(ekSlider);
+
+        /* Kredit */
         const ekUeberschuss = Math.max(0, ekAktuell - nkGesamt);
-        const kredit = Math.max(0, kp - ekUeberschuss);
+        const kredit        = Math.max(0, kp - ekUeberschuss);
 
-        // EK-Info-Bar
-        st("ek-kredit", Math.round(kredit).toLocaleString("de-DE") + " \u20ac");
-        const noteEl = document.getElementById("ek-note");
+        /* Sidebar labels */
+        st('v-kp',      fmtN(kp));
+        st('v-miete',   fmtN(miete));
+        st('v-zins',    zins.toFixed(1).replace('.', ',') + ' %');
+        st('v-tilg',    tilg.toFixed(1).replace('.', ',') + ' %');
+        st('v-steuer',  stPct + ' %');
+        st('v-wert',    wert.toFixed(1).replace('.', ',') + ' %');
+        st('v-leerstand', leerstandPct.toFixed(1).replace('.', ',') + ' %');
+        st('v-jahre',   jahre + ' Jahre');
+        st('v-ek',      fmtN(ekAktuell));
+
+        /* EK info bar */
+        st('ek-kredit', fmtN(kredit));
+        const noteEl = document.getElementById('ek-note');
         if (ekAktuell < nkGesamt - 100) {
-          noteEl.textContent =
-            "\u26a0 EK deckt Nebenkosten nicht vollst\u00e4ndig";
-          noteEl.style.color = "#8b2a2a";
+          noteEl.textContent = '⚠ EK deckt Nebenkosten nicht vollständig';
+          noteEl.style.color = 'var(--negative)';
         } else if (kredit <= 0) {
-          noteEl.textContent = "Vollkauf \u2014 kein Kredit n\u00f6tig";
-          noteEl.style.color = "#2d5a3d";
+          noteEl.textContent = 'Vollkauf — kein Kredit nötig';
+          noteEl.style.color = 'var(--positive)';
         } else if (ekUeberschuss < 100) {
-          noteEl.textContent =
-            "EK deckt nur Nebenkosten, kein Eigenanteil am KP";
-          noteEl.style.color = "#4a7a5a";
+          noteEl.textContent = 'EK deckt nur Nebenkosten, kein Eigenanteil am KP';
+          noteEl.style.color = 'var(--text-muted)';
         } else {
           const anteil = Math.round((ekUeberschuss / kp) * 100);
-          noteEl.textContent = anteil + " % Eigenanteil am Kaufpreis";
-          noteEl.style.color = "#4a7a5a";
+          noteEl.textContent = anteil + ' % Eigenanteil am Kaufpreis';
+          noteEl.style.color = 'var(--text-muted)';
         }
 
-        // Slider-Labels
-        st("v-kp", kp.toLocaleString("de-DE") + " \u20ac");
-        st("v-miete", miete.toLocaleString("de-DE") + " \u20ac");
-        st("v-zins", zins.toFixed(1).replace(".", ",") + " %");
-        st("v-tilg", tilg.toFixed(1).replace(".", ",") + " %");
-        st("v-steuer", stPct + " %");
-        st("v-wert", wert.toFixed(1).replace(".", ",") + " %");
-        st("v-afa", afaPct.toFixed(1).replace(".", ",") + " %");
-        st("v-jahre", jahre + " Jahre");
-
-        // Jahresrechnung
-        const mieteJahr = miete * 12;
-        const leerstand = mieteJahr * 0.05;
-        const instand = kp * 0.01;
-        const hausgeld = 60 * 1.5 * 12;
-        const verwaltung = 300;
+        /* ── Annual figures ── */
+        const mieteJahr  = miete * 12;
+        const leerstand  = mieteJahr * (leerstandPct / 100);
+        const nettoMiete = mieteJahr - leerstand;
+        const instand    = kp * 0.01;
+        const hausgeld   = 60 * 1.5 * 12;         /* 1.080 €/Jahr */
+        const verwaltung = 30 * 12;                /* 360 €/Jahr */
         const zinsenJahr = (kredit * zins) / 100;
-        const tilgJahr = (kredit * tilg) / 100;
-        const gebaeude = kp * 0.8;
-        const afa = (gebaeude * afaPct) / 100;
-        const nettoVorZins =
-          mieteJahr - leerstand - instand - hausgeld - verwaltung;
+        const tilgJahr   = Math.min(kredit, (kredit * tilg) / 100);
+        const gebaeude   = kp * 0.8;
+        const afa        = (gebaeude * afaPct) / 100;
+        const nettoVorZins = nettoMiete - instand - hausgeld - verwaltung;
         const cashflowVorSt = nettoVorZins - zinsenJahr;
-        const vuvErgebnis = nettoVorZins - zinsenJahr - afa;
-        const steuerEffekt =
-          vuvErgebnis < 0
-            ? (Math.abs(vuvErgebnis) * stPct) / 100
-            : (-vuvErgebnis * stPct) / 100;
+        const werbungskosten = instand + hausgeld + verwaltung + zinsenJahr;
+        const vuvErgebnis = nettoMiete - werbungskosten - afa;
+        const steuerEffekt = vuvErgebnis < 0
+          ? (Math.abs(vuvErgebnis) * stPct) / 100
+          : (-vuvErgebnis * stPct) / 100;
         const cashflowNetto = cashflowVorSt + steuerEffekt;
-        const wertzuwachs = (kp * wert) / 100;
-        const gesamtRendite = cashflowNetto + wertzuwachs;
+        const monatRate     = kredit > 0 ? (kredit * (zins / 100 + tilg / 100)) / 12 : 0;
 
-        const renditeEK = ekAktuell > 0 ? (cashflowNetto / ekAktuell) * 100 : 0;
+        /* ── KPI Strip ── */
         const bruttoRendite = (mieteJahr / kp) * 100;
-        const gesamtRendEK =
-          ekAktuell > 0 ? (gesamtRendite / ekAktuell) * 100 : 0;
+        const nettoRendite  = ((nettoVorZins) / (kp + nkGesamt)) * 100;
+        const renditeEK     = ekAktuell > 0 ? (cashflowNetto / ekAktuell) * 100 : 0;
 
-        st(
-          "r-miete",
-          "+" + Math.round(mieteJahr).toLocaleString("de-DE") + " \u20ac",
-        );
-        st(
-          "r-leerstand",
-          "\u2212" + Math.round(leerstand).toLocaleString("de-DE") + " \u20ac",
-        );
-        st(
-          "r-instand",
-          "\u2212" + Math.round(instand).toLocaleString("de-DE") + " \u20ac",
-        );
-        st(
-          "r-hausgeld",
-          "\u2212" + Math.round(hausgeld).toLocaleString("de-DE") + " \u20ac",
-        );
-        st(
-          "r-zinsen",
-          kredit > 0
-            ? "\u2212" +
-                Math.round(zinsenJahr).toLocaleString("de-DE") +
-                " \u20ac"
-            : "0 \u20ac (kein Kredit)",
-        );
-
-        const tilgEl = document.getElementById("r-tilgung");
-        if (kredit > 0) {
-          tilgEl.innerHTML =
-            Math.round(tilgJahr).toLocaleString("de-DE") +
-            ' \u20ac <span class="tag tag-pos">EK\u2191</span>';
-        } else {
-          tilgEl.textContent = "\u2014";
+        function setKpi(id, val, isGood) {
+          const el = document.getElementById(id);
+          el.className = 'kpi-val ' + (isGood === true ? 'pos' : isGood === false ? 'neg' : colorClass(val));
         }
 
-        st(
-          "r-afa2",
-          "\u2212" +
-            Math.round(afa).toLocaleString("de-DE") +
-            " \u20ac (fiktiv)",
-        );
+        const brEl = document.getElementById('m-brutto');
+        brEl.textContent = bruttoRendite.toFixed(1).replace('.', ',') + ' %';
+        brEl.className = 'kpi-val ' + (bruttoRendite >= 5 ? 'pos' : bruttoRendite >= 3 ? 'neutral' : 'neg');
 
-        const vuvEl = document.getElementById("r-vuv");
+        const ntEl = document.getElementById('m-netto');
+        ntEl.textContent = nettoRendite.toFixed(1).replace('.', ',') + ' %';
+        ntEl.className = 'kpi-val ' + (nettoRendite >= 3 ? 'pos' : nettoRendite >= 1 ? 'neutral' : 'neg');
+
+        const rekEl = document.getElementById('m-rendite-ek');
+        rekEl.textContent = fmtPct(renditeEK);
+        rekEl.className = 'kpi-val ' + (renditeEK > 3 ? 'pos' : renditeEK > 0 ? 'neutral' : 'neg');
+
+        const cfkEl = document.getElementById('m-cashflow');
+        cfkEl.textContent = fmtEur(cashflowNetto / 12, true);
+        cfkEl.className = 'kpi-val ' + colorClass(cashflowNetto);
+
+        /* ── Card 1: Finanzierung ── */
+        st('r-kredit',     kredit > 0 ? fmtN(kredit) : '— (kein Kredit)');
+        st('r-rate',       kredit > 0 ? fmtN(monatRate) + '/Mo.' : '—');
+        st('r-zinsen-mo',  kredit > 0 ? fmtN(zinsenJahr / 12) + '/Mo.' : '—');
+        st('r-tilgung-mo', kredit > 0 ? fmtN(tilgJahr / 12) + '/Mo.' : '—');
+
+        const rZinsEl = document.getElementById('r-zinsen');
+        rZinsEl.textContent = kredit > 0
+          ? '−' + fmtN(zinsenJahr)
+          : '0 € (kein Kredit)';
+        rZinsEl.className = kredit > 0 ? 'neg' : '';
+
+        /* ── Card 2: Kaufnebenkosten ── */
+        st('r-kp',         fmtN(kp));
+        st('r-nk-gst',     fmtN(nkGSt));
+        st('r-nk-notar',   fmtN(nkNotar));
+        st('r-nk-makler',  fmtN(nkMakler));
+        st('r-gesamtinv',  fmtN(kp + nkGesamt));
+        document.getElementById('r-nk-makler-row').className = mitMakler ? '' : 'r-dimmed';
+
+        /* ── Card 3: Monatliche Übersicht ── */
+        st('r-miete-mo',    fmtN(miete));
+        const lsEl = document.getElementById('r-leerstand-mo');
+        lsEl.textContent = '−' + fmtN(leerstand / 12);
+        lsEl.className = 'neg';
+        st('r-netto-mo',     fmtN(nettoMiete / 12));
+        st('r-rate2',        kredit > 0 ? '−' + fmtN(monatRate) : '—');
+        document.getElementById('r-rate2').className = kredit > 0 ? 'neg' : '';
+        const rInstEl = document.getElementById('r-instand-mo');
+        rInstEl.textContent = '−' + fmtN(instand / 12);
+        rInstEl.className = 'neg';
+        const rVerwEl = document.getElementById('r-verwaltung-mo');
+        rVerwEl.textContent = '−' + fmtN(verwaltung / 12);
+        rVerwEl.className = 'neg';
+        const rHgEl = document.getElementById('r-hausgeld-mo');
+        rHgEl.textContent = '−' + fmtN(hausgeld / 12);
+        rHgEl.className = 'neg';
+        const cfMoEl = document.getElementById('r-cashflow-mo');
+        cfMoEl.textContent = fmtEur(cashflowNetto / 12, true);
+        cfMoEl.className = colorClass(cashflowNetto);
+
+        /* ── Card 4: VuV ── */
+        st('r-vuv-einnahmen', fmtN(nettoMiete));
+        const rkEl = document.getElementById('r-vuv-kosten');
+        rkEl.textContent = '−' + fmtN(werbungskosten);
+        rkEl.className = 'neg';
+        const afaEl = document.getElementById('r-afa');
+        afaEl.textContent = '−' + fmtN(afa) + ' (fiktiv)';
+        afaEl.className = 'neutral';
+        const vuvEl = document.getElementById('r-vuv');
         vuvEl.textContent = fmtEur(vuvErgebnis, true);
         vuvEl.className = colorClass(vuvErgebnis);
-
-        const stEl = document.getElementById("r-steuereffekt");
+        st('r-steuersatz', stPct + ' %');
+        const stEl = document.getElementById('r-steuereffekt');
         stEl.textContent = fmtEur(steuerEffekt, true);
-        stEl.className = steuerEffekt >= 0 ? "pos" : "neg";
+        stEl.className = steuerEffekt >= 0 ? 'pos' : 'neg';
+        const stMoEl = document.getElementById('r-steuer-mo');
+        stMoEl.textContent = fmtEur(steuerEffekt / 12, true);
+        stMoEl.className = steuerEffekt >= 0 ? 'pos' : 'neg';
 
-        st(
-          "r-wertzuwachs",
-          "+" + Math.round(wertzuwachs).toLocaleString("de-DE") + " \u20ac",
-        );
+        /* ── Projection label ── */
+        st('hl-jahre', jahre);
 
-        const gesamtEl = document.getElementById("r-gesamt");
-        gesamtEl.textContent = fmtEur(gesamtRendite, true);
-        gesamtEl.className = colorClass(gesamtRendite);
+        /* ── Build projection ── */
+        const rows = buildProjection(jahre, kredit, zins, tilg, nettoVorZins, afa, stPct, kp, wert, ekAktuell);
 
-        const cfEl = document.getElementById("m-cashflow");
-        cfEl.textContent = fmtEur(cashflowNetto, true);
-        cfEl.className =
-          "metric-val " +
-          (cashflowNetto > 200
-            ? "good"
-            : cashflowNetto > -500
-              ? "warn"
-              : "bad");
-
-        const rekEl = document.getElementById("m-rendite-ek");
-        rekEl.textContent = fmtPct(renditeEK);
-        rekEl.className =
-          "metric-val " +
-          (renditeEK > 3 ? "good" : renditeEK > 0 ? "warn" : "bad");
-
-        const brEl = document.getElementById("m-brutto");
-        brEl.textContent = bruttoRendite.toFixed(1).replace(".", ",") + " %";
-        brEl.className =
-          "metric-val " +
-          (bruttoRendite > 5 ? "good" : bruttoRendite > 3 ? "warn" : "bad");
-
-        const grEl = document.getElementById("m-gesamt-rendite");
-        grEl.textContent = fmtPct(gesamtRendEK);
-        grEl.className =
-          "metric-val " +
-          (gesamtRendEK > 8 ? "good" : gesamtRendEK > 0 ? "warn" : "bad");
-
-        // Hochrechnung
-        st("hl-jahre", jahre);
-        st(
-          "hl-ek-ein",
-          "\u2212" + Math.round(ekAktuell).toLocaleString("de-DE") + " \u20ac",
-        );
-
-        let restschuld = kredit;
-        let kumulCashflow = 0;
-        for (let i = 0; i < jahre; i++) {
-          const zinsI = (restschuld * zins) / 100;
-          const tilgI = Math.min(restschuld, (restschuld * tilg) / 100);
-          restschuld = Math.max(0, restschuld - tilgI);
-          const vuvI = nettoVorZins - zinsI - afa;
-          const stI =
-            vuvI < 0 ? (Math.abs(vuvI) * stPct) / 100 : (-vuvI * stPct) / 100;
-          kumulCashflow += nettoVorZins - zinsI + stI;
-        }
-
-        const wertN = kp * Math.pow(1 + wert / 100, jahre);
-        const ekImmo = wertN - restschuld;
-        const vermoeg = ekImmo - ekAktuell + kumulCashflow;
-
-        st(
-          "hl-wert",
-          "+" + Math.round(wertN).toLocaleString("de-DE") + " \u20ac",
-        );
-        const rsEl = document.getElementById("hl-schuld");
-        rsEl.textContent =
-          restschuld > 0
-            ? "\u2212" +
-              Math.round(restschuld).toLocaleString("de-DE") +
-              " \u20ac"
-            : "0 \u20ac (abbezahlt)";
-        st(
-          "hl-ek-immo",
-          Math.round(ekImmo).toLocaleString("de-DE") + " \u20ac",
-        );
-
-        const hcEl = document.getElementById("hl-cashflow");
-        hcEl.textContent = fmtEur(kumulCashflow, true);
-        hcEl.className = colorClass(kumulCashflow);
-
-        const hgEl = document.getElementById("hl-gesamt");
-        hgEl.textContent = fmtEur(vermoeg, true);
-        hgEl.className = colorClass(vermoeg);
-
-        st("e-vuv", fmtEur(vuvErgebnis, true));
-        st(
-          "e-steuer",
-          Math.round(Math.abs(steuerEffekt)).toLocaleString("de-DE") +
-            " \u20ac",
-        );
+        /* ── Render charts + tables ── */
+        renderCharts(rows, ekAktuell);
       }
 
+      /* ────────────────────────────── SYNC EK ─────────────────────── */
       function syncEkToNK() {
-        const kp = gv("s-kp");
-        const mitMakler = document.getElementById("cb-makler").checked;
-        const nk = kp * 0.065 + kp * 0.015 + (mitMakler ? kp * 0.0357 : 0);
-        document.getElementById("s-ek").value = Math.round(nk);
+        const kp        = gv('s-kp');
+        const mitMakler = document.getElementById('cb-makler').checked;
+        const nk        = kp * 0.065 + kp * 0.015 + (mitMakler ? kp * 0.0357 : 0);
+        const ekSlider  = document.getElementById('s-ek');
+        ekSlider.max    = Math.round(kp + nk);
+        ekSlider.value  = Math.round(nk);
+        updateSliderFill(ekSlider);
         calc();
       }
 
-      document.getElementById("s-kp").addEventListener("input", syncEkToNK);
-      document
-        .getElementById("cb-makler")
-        .addEventListener("change", syncEkToNK);
-      [
-        "s-miete",
-        "s-zins",
-        "s-tilg",
-        "s-steuer",
-        "s-wert",
-        "s-afa",
-        "s-jahre",
-        "s-ek",
-      ].forEach((id) => {
-        document.getElementById(id).addEventListener("input", calc);
+      /* ────────────────────────────── TABS ────────────────────────── */
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+          /* Re-render active chart for correct width */
+          calc();
+        });
       });
 
-      calc();
+      /* ────────────────────────────── EVENTS ──────────────────────── */
+      document.getElementById('s-kp').addEventListener('input', syncEkToNK);
+      document.getElementById('cb-makler').addEventListener('change', syncEkToNK);
+
+      /* AfA mutual exclusion */
+      document.getElementById('cb-afa-standard').addEventListener('change', function () {
+        if (this.checked) document.getElementById('cb-afa-alt').checked = false;
+        calc();
+      });
+      document.getElementById('cb-afa-alt').addEventListener('change', function () {
+        if (this.checked) document.getElementById('cb-afa-standard').checked = false;
+        calc();
+      });
+
+      /* All other sliders */
+      ['s-miete', 's-zins', 's-tilg', 's-steuer', 's-wert', 's-leerstand', 's-jahre', 's-ek'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => { updateSliderFill(el); calc(); });
+      });
+
+      /* Static sliders initial fill */
+      ['s-kp', 's-miete', 's-zins', 's-tilg', 's-steuer', 's-wert', 's-leerstand', 's-jahre', 's-ek'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) updateSliderFill(el);
+      });
+
+      /* Init */
+      syncEkToNK();
     </script>
   </body>
 </html>
